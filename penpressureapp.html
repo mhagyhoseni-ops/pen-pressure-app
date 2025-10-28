@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>«Å  ”  ›‘«— ﬁ·„</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: sans-serif;
+      margin: 0;
+      background: #fafafa;
+    }
+    h2 {
+      background: #6200ee;
+      color: white;
+      padding: 10px;
+    }
+    canvas {
+      border: 2px solid #6200ee;
+      border-radius: 10px;
+      margin-top: 10px;
+      touch-action: none;
+    }
+    #log {
+      font-size: 14px;
+      direction: ltr;
+      text-align: left;
+      margin: 10px;
+      height: 120px;
+      overflow-y: scroll;
+      background: #fff;
+      border: 1px solid #ccc;
+      padding: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h2> ”  ›‘«— Ê ”—⁄  ﬁ·„</h2>
+  <canvas id="drawArea" width="350" height="350"></canvas>
+  <div id="log">Log:</div>
+
+  <script>
+    const canvas = document.getElementById("drawArea");
+    const ctx = canvas.getContext("2d");
+    const logDiv = document.getElementById("log");
+
+    let lastX = 0, lastY = 0, lastTime = 0;
+    let drawing = false;
+
+    function log(msg) {
+      logDiv.innerHTML += msg + "<br>";
+      logDiv.scrollTop = logDiv.scrollHeight;
+    }
+
+    canvas.addEventListener("pointerdown", e => {
+      drawing = true;
+      [lastX, lastY] = [e.offsetX, e.offsetY];
+      lastTime = performance.now();
+      log(Start pressure: ${e.pressure.toFixed(3)});
+    });
+
+    canvas.addEventListener("pointermove", e => {
+      if (!drawing) return;
+      const now = performance.now();
+      const dt = (now - lastTime) / 1000; 
+      const dx = e.offsetX - lastX;
+      const dy = e.offsetY - lastY;
+      const distance = Math.sqrt(dx*dx + dy*dy);
+      const speed = distance / dt;
+
+      ctx.lineWidth = 5 * e.pressure + 0.5;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#000";
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(e.offsetX, e.offsetY);
+      ctx.stroke();
+
+      log(Pressure: ${e.pressure.toFixed(3)} | Speed: ${speed.toFixed(1)} px/s);
+
+      [lastX, lastY] = [e.offsetX, e.offsetY];
+      lastTime = now;
+    });
+
+    canvas.addEventListener("pointerup", () => drawing = false);
+    canvas.addEventListener("pointerout", () => drawing = false);
+  </script>
+</body>
+</html>
+
